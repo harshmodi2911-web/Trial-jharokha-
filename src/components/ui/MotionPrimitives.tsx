@@ -296,7 +296,7 @@ export function PerspectiveCarousel({
           if (offset > count / 2) offset -= count;
           if (offset < -count / 2) offset += count;
           const abs = Math.abs(offset);
-          const isVisible = abs <= 2;
+          const isVisible = abs <= 1;
 
           return (
             <motion.div

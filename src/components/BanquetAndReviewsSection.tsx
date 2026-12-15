@@ -5,13 +5,11 @@ import {
   DINING_TIERS,
   GUEST_REVIEWS,
   JHAROKHA_INFO,
-  PHOTO_SLOTS,
 } from "../lib/jharokha-data";
 import {
   GrandReveal,
   HairlineRule,
   PerspectiveCarousel,
-  ResilientImage,
 } from "./ui/MotionPrimitives";
 import { AccordionList, type AccordionEntry } from "./ui/AccessibleControls";
 
@@ -51,56 +49,30 @@ export function BanquetAndReviewsSection({ onSelectTier }: BanquetAndReviewsSect
     document.getElementById("reserve")?.scrollIntoView({ behavior: "smooth" });
   }
 
-  const carouselSlides = [
-    ...GUEST_REVIEWS.map((review) => (
-      <article
-        key={review.name}
-        className="flex h-60 flex-col justify-between rounded-[var(--radius)] border border-border bg-card p-6 shadow-md"
-      >
-        <div>
-          <span aria-hidden="true" className="font-display text-3xl leading-none text-primary/70">
-            &ldquo;
-          </span>
-          <p className="mt-1 text-sm leading-relaxed text-foreground">
-            {review.quote}
-          </p>
-        </div>
-        <div className="flex items-center gap-3 border-t border-border pt-3.5">
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-secondary font-mono text-xs font-semibold text-secondary-foreground">
-            {review.initials}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-foreground">{review.name}</p>
-            <p className="truncate font-mono text-[11px] text-muted-foreground">{review.context}</p>
-          </div>
-        </div>
-      </article>
-    )),
+  const carouselSlides = GUEST_REVIEWS.map((review) => (
     <article
-      key="rooftop-slide"
-      className="h-60 overflow-hidden rounded-[var(--radius)] border border-border bg-card shadow-md"
+      key={review.name}
+      className="flex h-60 flex-col justify-between rounded-[var(--radius)] border border-border bg-card p-6 shadow-md"
     >
-      <div className="h-40 w-full overflow-hidden">
-        <ResilientImage src={PHOTO_SLOTS.rooftop} alt="Open-air rooftop dining terrace" />
+      <div>
+        <span aria-hidden="true" className="font-display text-3xl leading-none text-primary/70">
+          &ldquo;
+        </span>
+        <p className="mt-1 text-sm leading-relaxed text-foreground">
+          {review.quote}
+        </p>
       </div>
-      <div className="p-4">
-        <p className="font-display text-xl font-semibold text-foreground">Open-Air Rooftop</p>
-        <p className="font-mono text-[11px] text-muted-foreground">Sunset &amp; starlit seating · 3:00 PM – 11:00 PM</p>
+      <div className="flex items-center gap-3 border-t border-border pt-3.5">
+        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-secondary font-mono text-xs font-semibold text-secondary-foreground">
+          {review.initials}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-foreground">{review.name}</p>
+          <p className="truncate font-mono text-[11px] text-muted-foreground">{review.context}</p>
+        </div>
       </div>
-    </article>,
-    <article
-      key="banquet-slide"
-      className="h-60 overflow-hidden rounded-[var(--radius)] border border-border bg-card shadow-md"
-    >
-      <div className="h-40 w-full overflow-hidden">
-        <ResilientImage src={PHOTO_SLOTS.banquet} alt="AC Banquet Hall 200 to 250 guests" />
-      </div>
-      <div className="p-4">
-        <p className="font-display text-xl font-semibold text-foreground">AC Banquet Hall</p>
-        <p className="font-mono text-[11px] text-muted-foreground">Private events for 200 – 250 guests</p>
-      </div>
-    </article>,
-  ];
+    </article>
+  ));
 
   return (
     <>
