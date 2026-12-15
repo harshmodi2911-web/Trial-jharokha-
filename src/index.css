@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --radius: 0.5rem;
+  --background: #faf7f2;
+  --foreground: #1a1612;
+  --card: #ffffff;
+  --card-foreground: #1a1612;
+  --popover: #ffffff;
+  --popover-foreground: #1a1612;
+  --primary: #7a5824;
+  --primary-foreground: #fffdf9;
+  --secondary: #f1ebe0;
+  --secondary-foreground: #2c241b;
+  --muted: #f3eee5;
+  --muted-foreground: #5e5347;
+  --accent: #ece4d6;
+  --accent-foreground: #1a1612;
+  --border: #ded6c8;
+  --input: #cbc0ad;
+  --ring: #7a5824;
+  --crimson: #7b1d1d;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0c0a08;
+  --foreground: #f4eee4;
+  --card: #15120f;
+  --card-foreground: #f4eee4;
+  --popover: #1a1612;
+  --popover-foreground: #f4eee4;
+  --primary: #cfa962;
+  --primary-foreground: #14100b;
+  --secondary: #1e1914;
+  --secondary-foreground: #efe6d8;
+  --muted: #1b1713;
+  --muted-foreground: #b5a998;
+  --accent: #241e18;
+  --accent-foreground: #f8f3eb;
+  --border: #2c251e;
+  --input: #43382d;
+  --ring: #cfa962;
+  --crimson: #8f2626;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-crimson: var(--crimson);
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

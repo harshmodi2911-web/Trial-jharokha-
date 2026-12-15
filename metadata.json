@@ -1,0 +1,6 @@
+{
+  "name": "Jharokha Fine Dine Restaurant",
+  "description": "100% Pure-Veg & Jain-Friendly fine dining, open-air rooftop seating, and 200-250 guest AC banquet hall in Sindhi Basti, Burhanpur.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
