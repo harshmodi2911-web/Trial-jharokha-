@@ -23,12 +23,12 @@ export const JHAROKHA_INFO = {
 } as const;
 
 export const PHOTO_SLOTS = {
-  rooftop: "/src/assets/images/jharokha_rooftop_terrace_1797350433999.jpg",
-  banquet: "/src/assets/images/jharokha_banquet_hall_1797350434600.jpg",
-  "cashew-curry": "/src/assets/images/jharokha_sabnam_moti_1797350434588.jpg",
-  manchurian: "/src/assets/images/jharokha_veg_manchurian_1797350434248.jpg",
-  biryani: "/src/assets/images/jharokha_subz_biryani_1797350434055.jpg",
-  "garlic-bread": "/src/assets/images/jharokha_garlic_bread_1797350435293.jpg",
+  rooftop: "./src/assets/images/jharokha_rooftop_terrace_1797350433999.jpg",
+  banquet: "./src/assets/images/jharokha_banquet_hall_1797350434600.jpg",
+  "cashew-curry": "./src/assets/images/jharokha_sabnam_moti_1797350434588.jpg",
+  manchurian: "./src/assets/images/jharokha_veg_manchurian_1797350434248.jpg",
+  biryani: "./src/assets/images/jharokha_subz_biryani_1797350434055.jpg",
+  "garlic-bread": "./src/assets/images/jharokha_garlic_bread_1797350435293.jpg",
 } as const;
 
 export type MenuCategory =
