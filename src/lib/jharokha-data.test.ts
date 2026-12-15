@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   DISHES,
   JHAROKHA_LINKS,
+  PHOTO_SLOTS,
   buildWhatsAppInquiryUrl,
   filterDishes,
+  filterQuickFindItems,
   validateReservation,
 } from "./jharokha-data";
 
@@ -61,9 +63,42 @@ test("buildWhatsAppInquiryUrl encodes reservation fields cleanly", () => {
   assert.ok(url.includes(encodeURIComponent("Pure Jain buffet menu")));
 });
 
-test("JHAROKHA_LINKS retains updated Instagram URL", () => {
+test("JHAROKHA_LINKS retains updated Instagram URL and PHOTO_SLOTS uses attached assets", () => {
   assert.equal(
     JHAROKHA_LINKS.instagramHref,
     "https://www.instagram.com/jharokhafinedine?avpt=amFpNTRseDB0emtq"
   );
+  for (const path of Object.values(PHOTO_SLOTS)) {
+    assert.ok(path.startsWith("./assets/aistudio/"));
+  }
+});
+
+test("filterQuickFindItems matches across dishes, contacts, and socials with multi-word queries", () => {
+  const sampleItems = [
+    {
+      id: "call",
+      group: "Contacts & Location",
+      label: `Call ${JHAROKHA_LINKS.phoneLabel}`,
+      keywords: "phone contact number",
+    },
+    {
+      id: "ig",
+      group: "Socials & Delivery",
+      label: `Instagram (${JHAROKHA_LINKS.instagramLabel})`,
+      keywords: "social follow",
+    },
+    ...DISHES.map((d) => ({
+      id: d.id,
+      group: `Menu · ${d.category}`,
+      label: d.name,
+      subtitle: d.description,
+      hint: `₹${d.price}`,
+      keywords: d.jainFriendly ? "jain friendly" : "jain on request",
+    })),
+  ];
+
+  assert.equal(filterQuickFindItems(sampleItems, "instagram").length, 1);
+  assert.equal(filterQuickFindItems(sampleItems, "phone").length, 1);
+  assert.equal(filterQuickFindItems(sampleItems, "gulab 90").length, 1);
+  assert.equal(filterQuickFindItems(sampleItems, "jain manchurian").length, 1);
 });

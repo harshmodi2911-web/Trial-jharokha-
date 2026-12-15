@@ -15,15 +15,23 @@ import { ZoomMediaCard } from "./ui/MotionPrimitives";
 export type MenuShowcaseSectionProps = {
   activeCategory: "All" | MenuCategory;
   onCategoryChange: (cat: "All" | MenuCategory) => void;
+  jainOnly: boolean;
+  onJainOnlyChange: React.Dispatch<React.SetStateAction<boolean>>;
+  search: string;
+  onSearchChange: (value: string) => void;
+  highlightedDishId?: string | null;
 };
 
 export function MenuShowcaseSection({
   activeCategory,
   onCategoryChange,
+  jainOnly,
+  onJainOnlyChange,
+  search,
+  onSearchChange,
+  highlightedDishId,
 }: MenuShowcaseSectionProps) {
   const reduced = useReducedMotion();
-  const [jainOnly, setJainOnly] = React.useState(false);
-  const [search, setSearch] = React.useState("");
 
   const spotlightDishes = DISHES.filter((d) => d.imageKey);
   const filteredDishes = React.useMemo(
@@ -31,10 +39,19 @@ export function MenuShowcaseSection({
     [activeCategory, jainOnly, search]
   );
 
+  React.useEffect(() => {
+    if (!highlightedDishId) return;
+    const timer = window.setTimeout(() => {
+      const card = document.querySelector<HTMLElement>(`[data-dish-id="${highlightedDishId}"]`);
+      card?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [highlightedDishId, activeCategory]);
+
   function resetFilters() {
     onCategoryChange("All");
-    setJainOnly(false);
-    setSearch("");
+    onJainOnlyChange(false);
+    onSearchChange("");
   }
 
   return (
@@ -139,7 +156,7 @@ export function MenuShowcaseSection({
                 <input
                   type="search"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Search dishes (e.g. Sabnam, Manchurian, Biryani, Chaat)"
                   aria-label="Search menu dishes"
                   className="h-10 w-full rounded-[var(--radius)] border border-input bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -149,7 +166,7 @@ export function MenuShowcaseSection({
               <button
                 type="button"
                 aria-pressed={jainOnly}
-                onClick={() => setJainOnly((v) => !v)}
+                onClick={() => onJainOnlyChange((v) => !v)}
                 className={`h-10 rounded-[var(--radius)] border px-4 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   jainOnly
                     ? "border-primary bg-primary text-primary-foreground"
@@ -183,16 +200,23 @@ export function MenuShowcaseSection({
                 className="grid gap-3.5 sm:grid-cols-2"
               >
                 <AnimatePresence mode="popLayout">
-                  {filteredDishes.map((dish) => (
+                  {filteredDishes.map((dish) => {
+                    const isHighlighted = highlightedDishId === dish.id;
+                    return (
                     <motion.article
                       key={dish.id}
+                      data-dish-id={dish.id}
                       layout={!reduced}
                       initial={reduced ? false : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={reduced ? undefined : { opacity: 0, scale: 0.98 }}
                       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                       className={`rounded-[var(--radius)] border bg-card p-4 transition-colors ${
-                        dish.spotlight ? "border-primary/70" : "border-border"
+                        isHighlighted
+                          ? "border-primary ring-2 ring-primary/60"
+                          : dish.spotlight
+                            ? "border-primary/70"
+                            : "border-border"
                       }`}
                     >
                       <div className="flex items-baseline justify-between gap-3">
@@ -222,7 +246,8 @@ export function MenuShowcaseSection({
                         )}
                       </p>
                     </motion.article>
-                  ))}
+                    );
+                  })}
                 </AnimatePresence>
               </div>
             )}

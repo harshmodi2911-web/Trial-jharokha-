@@ -7,6 +7,7 @@ import {
   Toast as ToastPrimitive,
 } from "radix-ui";
 import { CalendarDays, Check, ChevronDown, Search, X } from "lucide-react";
+import { filterQuickFindItems } from "../../lib/jharokha-data";
 import { cn } from "../../lib/utils";
 
 /* ---------------- Toast System ---------------- */
@@ -298,8 +299,12 @@ export type CommandAction = {
   id: string;
   group: string;
   label: string;
+  subtitle?: string;
   hint?: string;
-  onSelect: () => void;
+  keywords?: string;
+  href?: string;
+  external?: boolean;
+  onSelect?: () => void;
 };
 
 export function CommandPaletteModal({
@@ -313,6 +318,7 @@ export function CommandPaletteModal({
 }) {
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const itemRefs = React.useRef<Array<HTMLElement | null>>([]);
 
   React.useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -325,29 +331,48 @@ export function CommandPaletteModal({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, onOpenChange]);
 
-  const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return actions;
-    return actions.filter((a) =>
-      `${a.label} ${a.hint ?? ""} ${a.group}`.toLowerCase().includes(q)
-    );
-  }, [actions, query]);
+  const filtered = React.useMemo(
+    () => filterQuickFindItems(actions, query),
+    [actions, query]
+  );
 
   React.useEffect(() => {
     setActiveIndex(0);
   }, [query, open]);
+
+  React.useEffect(() => {
+    const activeEl = itemRefs.current[activeIndex];
+    if (activeEl && typeof activeEl.scrollIntoView === "function") {
+      activeEl.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex]);
+
+  function activateItem(item: CommandAction, idx: number) {
+    if (item.href) {
+      const el = itemRefs.current[idx];
+      if (el instanceof HTMLAnchorElement) {
+        el.click();
+        onOpenChange(false);
+        return;
+      }
+    }
+    item.onSelect?.();
+    onOpenChange(false);
+  }
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs" />
         <DialogPrimitive.Content
-          aria-label="Quick search"
-          className="fixed left-1/2 top-20 z-50 w-[92vw] max-w-lg -translate-x-1/2 overflow-hidden rounded-[var(--radius)] border border-border bg-popover text-popover-foreground shadow-2xl focus-visible:outline-none"
+          aria-label="Quick Find"
+          className="fixed left-1/2 top-16 z-50 w-[92vw] max-w-xl -translate-x-1/2 overflow-hidden rounded-[var(--radius)] border border-border bg-popover text-popover-foreground shadow-2xl focus-visible:outline-none sm:top-20"
         >
-          <DialogPrimitive.Title className="sr-only">Quick menu and action search</DialogPrimitive.Title>
+          <DialogPrimitive.Title className="sr-only">
+            Quick find across menu, contacts, socials, spaces, and booking
+          </DialogPrimitive.Title>
           <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
-            <Search className="size-4 text-muted-foreground" aria-hidden="true" />
+            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <input
               type="text"
               autoFocus
@@ -362,41 +387,97 @@ export function CommandPaletteModal({
                   setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
                 } else if (e.key === "Enter" && filtered[activeIndex]) {
                   e.preventDefault();
-                  filtered[activeIndex].onSelect();
-                  onOpenChange(false);
+                  activateItem(filtered[activeIndex], activeIndex);
                 }
               }}
-              placeholder="Search dishes, banquet, Zomato, or actions..."
-              aria-label="Search dishes or actions"
+              placeholder="Search any dish, Jain, phone, WhatsApp, Instagram, Maps, Zomato..."
+              aria-label="Search menu, contacts, socials, or spaces"
               className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="rounded-[calc(var(--radius)-3px)] p-1 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
-          <div className="max-h-72 overflow-y-auto p-2">
+          <div className="flex items-center justify-between border-b border-border/60 bg-muted/35 px-4 py-1.5 text-[11px] text-muted-foreground">
+            <span>Menu · Contacts · Socials · Banquet · Spaces</span>
+            <span className="font-mono tabular-nums">{filtered.length} results</span>
+          </div>
+          <div className="max-h-80 overflow-y-auto p-2">
             {filtered.length === 0 ? (
               <p className="px-3 py-8 text-center text-xs text-muted-foreground">
-                No matches for &ldquo;{query}&rdquo;.
+                No matches for &ldquo;{query}&rdquo;. Try dish names, &ldquo;Jain&rdquo;, &ldquo;WhatsApp&rdquo;, &ldquo;Instagram&rdquo;, or &ldquo;Banquet&rdquo;.
               </p>
             ) : (
-              filtered.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => {
-                    item.onSelect();
-                    onOpenChange(false);
-                  }}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-[calc(var(--radius)-2px)] px-3 py-2 text-left text-sm transition-colors",
-                    idx === activeIndex ? "bg-accent text-foreground" : "text-foreground/85"
-                  )}
-                >
-                  <span className="truncate font-medium">{item.label}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {item.hint ?? item.group}
-                  </span>
-                </button>
-              ))
+              filtered.map((item, idx) => {
+                const showGroupHeader = idx === 0 || filtered[idx - 1]?.group !== item.group;
+                const rowClass = cn(
+                  "flex w-full items-center justify-between gap-3 rounded-[calc(var(--radius)-2px)] px-3 py-2 text-left text-sm transition-colors",
+                  idx === activeIndex ? "bg-accent text-foreground" : "text-foreground/90"
+                );
+                const content = (
+                  <>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{item.label}</p>
+                      {item.subtitle && (
+                        <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p>
+                      )}
+                    </div>
+                    <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                      {item.hint ?? item.group}
+                    </span>
+                  </>
+                );
+
+                return (
+                  <React.Fragment key={item.id}>
+                    {showGroupHeader && (
+                      <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground first:pt-1">
+                        {item.group}
+                      </div>
+                    )}
+                    {item.href ? (
+                      <a
+                        ref={(el) => {
+                          itemRefs.current[idx] = el;
+                        }}
+                        href={item.href}
+                        target={item.external ? "_blank" : undefined}
+                        rel={item.external ? "noopener noreferrer" : undefined}
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => {
+                          item.onSelect?.();
+                          onOpenChange(false);
+                        }}
+                        className={rowClass}
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <button
+                        ref={(el) => {
+                          itemRefs.current[idx] = el;
+                        }}
+                        type="button"
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => {
+                          item.onSelect?.();
+                          onOpenChange(false);
+                        }}
+                        className={rowClass}
+                      >
+                        {content}
+                      </button>
+                    )}
+                  </React.Fragment>
+                );
+              })
             )}
           </div>
         </DialogPrimitive.Content>

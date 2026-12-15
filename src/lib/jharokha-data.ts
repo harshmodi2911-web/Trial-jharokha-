@@ -23,12 +23,12 @@ export const JHAROKHA_INFO = {
 } as const;
 
 export const PHOTO_SLOTS = {
-  rooftop: "./src/assets/images/jharokha_rooftop_terrace_1797350433999.jpg",
-  banquet: "./src/assets/images/jharokha_banquet_hall_1797350434600.jpg",
-  "cashew-curry": "./src/assets/images/jharokha_sabnam_moti_1797350434588.jpg",
-  manchurian: "./src/assets/images/jharokha_veg_manchurian_1797350434248.jpg",
-  biryani: "./src/assets/images/jharokha_subz_biryani_1797350434055.jpg",
-  "garlic-bread": "./src/assets/images/jharokha_garlic_bread_1797350435293.jpg",
+  rooftop: "./assets/aistudio/rooftop-evening_ebc11ebd_ebc11ebd.jpg",
+  banquet: "./assets/aistudio/banquet-hall_4b0ec7de_4b0ec7de.jpg",
+  "cashew-curry": "./assets/aistudio/cashew-curry_d92a3237_d92a3237.jpg",
+  manchurian: "./assets/aistudio/veg-manchurian_7c25596c_7c25596c.jpg",
+  biryani: "./assets/aistudio/veg-biryani_97e12b61_97e12b61.jpg",
+  "garlic-bread": "./assets/aistudio/garlic-bread_e168b54c_e168b54c.jpg",
 } as const;
 
 export type MenuCategory =
@@ -413,4 +413,22 @@ export function buildWhatsAppInquiryText(input: ReservationInput): string {
 export function buildWhatsAppInquiryUrl(input: ReservationInput): string {
   const message = buildWhatsAppInquiryText(input);
   return `${JHAROKHA_LINKS.whatsappBase}?text=${encodeURIComponent(message)}`;
+}
+
+export type QuickFindSearchable = {
+  id: string;
+  group: string;
+  label: string;
+  subtitle?: string;
+  hint?: string;
+  keywords?: string;
+};
+
+export function filterQuickFindItems<T extends QuickFindSearchable>(items: T[], query: string): T[] {
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return items;
+  return items.filter((item) => {
+    const haystack = `${item.label} ${item.subtitle ?? ""} ${item.hint ?? ""} ${item.group} ${item.keywords ?? ""}`.toLowerCase();
+    return tokens.every((token) => haystack.includes(token));
+  });
 }
