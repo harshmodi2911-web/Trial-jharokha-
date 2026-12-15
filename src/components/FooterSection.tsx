@@ -1,16 +1,20 @@
 import { JHAROKHA_INFO, JHAROKHA_LINKS } from "../lib/jharokha-data";
+import { HairlineRule } from "./ui/MotionPrimitives";
 
 export function FooterSection() {
   return (
-    <footer className="bg-background py-14 text-foreground">
+    <footer className="bg-background py-16 text-foreground">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-12">
+        <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="font-display text-2xl font-bold tracking-tight text-foreground">
+            <p className="font-display text-3xl font-semibold uppercase tracking-[0.2em] text-foreground">
               {JHAROKHA_INFO.brand}
             </p>
-            <p className="mt-2 max-w-xs text-sm text-muted-foreground">
-              {JHAROKHA_INFO.tagline} in Burhanpur.
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.28em] text-primary">
+              Fine Dine Restaurant · Burhanpur
+            </p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+              {JHAROKHA_INFO.tagline} in Sindhi Basti, Burhanpur.
             </p>
             <p className="mt-4 font-mono text-xs tabular-nums text-foreground">
               Open Daily · {JHAROKHA_INFO.hours}
@@ -19,10 +23,10 @@ export function FooterSection() {
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
             <nav aria-label="Visit and hours">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">
                 Visit Us
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/85">
+              <p className="mt-4 text-sm leading-relaxed text-foreground/85">
                 {JHAROKHA_INFO.address}
               </p>
               <a
@@ -36,12 +40,12 @@ export function FooterSection() {
             </nav>
 
             <nav aria-label="Connect with Jharokha">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">
                 Connect
               </h3>
-              <ul className="mt-3 space-y-2.5 text-sm">
+              <ul className="mt-4 space-y-2.5 text-sm">
                 <li>
-                  <a href={JHAROKHA_LINKS.phoneHref} className="hover:underline underline-offset-4">
+                  <a href={JHAROKHA_LINKS.phoneHref} className="hover:text-primary hover:underline underline-offset-4 transition-colors">
                     Call {JHAROKHA_LINKS.phoneLabel}
                   </a>
                 </li>
@@ -50,7 +54,7 @@ export function FooterSection() {
                     href={JHAROKHA_LINKS.whatsappBase}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline underline-offset-4"
+                    className="hover:text-primary hover:underline underline-offset-4 transition-colors"
                   >
                     WhatsApp {JHAROKHA_LINKS.whatsappLabel}
                   </a>
@@ -60,7 +64,7 @@ export function FooterSection() {
                     href={JHAROKHA_LINKS.instagramHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline underline-offset-4"
+                    className="hover:text-primary hover:underline underline-offset-4 transition-colors"
                   >
                     Instagram {JHAROKHA_LINKS.instagramLabel}
                   </a>
@@ -69,16 +73,16 @@ export function FooterSection() {
             </nav>
 
             <nav aria-label="Order online">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">
                 Order Online
               </h3>
-              <ul className="mt-3 space-y-2.5 text-sm">
+              <ul className="mt-4 space-y-2.5 text-sm">
                 <li>
                   <a
                     href={JHAROKHA_LINKS.zomatoHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline underline-offset-4"
+                    className="hover:text-primary hover:underline underline-offset-4 transition-colors"
                   >
                     Order on Zomato
                   </a>
@@ -88,13 +92,13 @@ export function FooterSection() {
                     href={JHAROKHA_LINKS.swiggyHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline underline-offset-4"
+                    className="hover:text-primary hover:underline underline-offset-4 transition-colors"
                   >
                     Order on Swiggy
                   </a>
                 </li>
                 <li>
-                  <a href="#reserve" className="hover:underline underline-offset-4">
+                  <a href="#reserve" className="hover:text-primary hover:underline underline-offset-4 transition-colors">
                     Reserve a Table
                   </a>
                 </li>
@@ -103,9 +107,13 @@ export function FooterSection() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
-          <p>© 2026 {JHAROKHA_INFO.fullBrand}, Burhanpur.</p>
-          <p>100% Pure-Veg &amp; Jain-Friendly Kitchen</p>
+        <HairlineRule className="mt-12" />
+
+        <div className="mt-6 flex flex-col justify-between gap-3 text-xs text-muted-foreground sm:flex-row sm:items-center">
+          <p className="font-mono text-[11px]">© 2026 {JHAROKHA_INFO.fullBrand}, Burhanpur.</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em]">
+            100% Pure-Veg &amp; Jain-Friendly Kitchen
+          </p>
         </div>
       </div>
     </footer>

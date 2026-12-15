@@ -12,6 +12,8 @@ import {
   JHAROKHA_INFO,
   JHAROKHA_LINKS,
   MENU_CATEGORIES,
+  type CartItem,
+  type Dish,
   type MenuCategory,
 } from "./lib/jharokha-data";
 import { Navbar } from "./components/Navbar";
@@ -21,6 +23,7 @@ import { MenuShowcaseSection } from "./components/MenuShowcaseSection";
 import { BanquetAndReviewsSection } from "./components/BanquetAndReviewsSection";
 import { ReservationSection } from "./components/ReservationSection";
 import { FooterSection } from "./components/FooterSection";
+import { OrderCartDrawer, StickyCartBar } from "./components/OrderCartDrawer";
 import {
   CommandPaletteModal,
   ConciergeDrawer,
@@ -32,16 +35,49 @@ export default function App() {
   const [dark, setDark] = React.useState(true);
   const [activeCategory, setActiveCategory] = React.useState<"All" | MenuCategory>("All");
   const [jainOnly, setJainOnly] = React.useState(false);
+  const [glutenFreeOnly, setGlutenFreeOnly] = React.useState(false);
+  const [specialsOnly, setSpecialsOnly] = React.useState(false);
   const [menuSearch, setMenuSearch] = React.useState("");
   const [highlightedDishId, setHighlightedDishId] = React.useState<string | null>(null);
   const [experience, setExperience] = React.useState("Rooftop Dining");
   const [guests, setGuests] = React.useState("4 Guests");
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [cartOpen, setCartOpen] = React.useState(false);
+  const [cartItems, setCartItems] = React.useState<CartItem[]>([]);
 
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
+
+  const cartCount = React.useMemo(
+    () => cartItems.reduce((acc, item) => acc + item.quantity, 0),
+    [cartItems]
+  );
+
+  function handleAddDish(dish: Dish) {
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.dish.id === dish.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.dish.id === dish.id ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      return [...prev, { dish, quantity: 1 }];
+    });
+  }
+
+  function handleUpdateQuantity(dishId: string, delta: number) {
+    setCartItems((prev) =>
+      prev
+        .map((item) =>
+          item.dish.id === dishId
+            ? { ...item, quantity: item.quantity + delta }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  }
 
   function handleSelectSpaceOrTier(nextExperience: string, nextGuests: string) {
     setExperience(nextExperience);
@@ -50,6 +86,18 @@ export default function App() {
 
   const paletteActions: CommandAction[] = React.useMemo(
     () => [
+      {
+        id: "cmd-order-bag",
+        group: "Order & Dining Bag",
+        label:
+          cartCount > 0
+            ? `Open Order Bag (${cartCount} ${cartCount === 1 ? "dish" : "dishes"})`
+            : "Open Direct Order Bag",
+        subtitle: `Complimentary ${JHAROKHA_INFO.complimentaryDessertName} on orders ₹${JHAROKHA_INFO.complimentaryDessertThreshold}+`,
+        hint: "Bag",
+        keywords: "cart bag order online checkout takeaway delivery gulab jamun",
+        onSelect: () => setCartOpen(true),
+      },
       {
         id: "cmd-call",
         group: "Contacts & Location",
@@ -65,7 +113,7 @@ export default function App() {
         label: `WhatsApp Inquiry (${JHAROKHA_LINKS.whatsappLabel})`,
         subtitle: "Instant messaging for bookings, Jain notes & banquet dates",
         hint: "WhatsApp",
-        keywords: "whatsapp chat message contact number booking 8109192069",
+        keywords: "whatsapp chat message contact number booking 9425145777",
         href: JHAROKHA_LINKS.whatsappBase,
         external: true,
       },
@@ -131,7 +179,7 @@ export default function App() {
         id: "cmd-reserve",
         group: "Spaces & Booking",
         label: "Reserve a Table or Banquet Date",
-        subtitle: "Prefill WhatsApp inquiry for rooftop, indoor, or banquet",
+        subtitle: "Prefill WhatsApp inquiry in 30s for rooftop, indoor, or banquet",
         hint: "Form",
         keywords: "book table reservation inquiry date time",
         onSelect: () => document.getElementById("reserve")?.scrollIntoView({ behavior: "smooth" }),
@@ -203,6 +251,23 @@ export default function App() {
         onSelect: () => setDark((d) => !d),
       },
       {
+        id: "cmd-specials-filter",
+        group: "Menu Categories",
+        label: "Chef's Specials & Top Bestsellers",
+        subtitle: "Curated highest-rated signature pure-veg dishes",
+        hint: "Specials",
+        keywords: "chef special bestseller signature recommended top rated",
+        onSelect: () => {
+          setActiveCategory("All");
+          setSpecialsOnly(true);
+          setJainOnly(false);
+          setGlutenFreeOnly(false);
+          setMenuSearch("");
+          setHighlightedDishId(null);
+          document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+        },
+      },
+      {
         id: "cmd-jain-filter",
         group: "Menu Categories",
         label: "Show Jain-Friendly Menu Only",
@@ -212,6 +277,25 @@ export default function App() {
         onSelect: () => {
           setActiveCategory("All");
           setJainOnly(true);
+          setGlutenFreeOnly(false);
+          setSpecialsOnly(false);
+          setMenuSearch("");
+          setHighlightedDishId(null);
+          document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+        },
+      },
+      {
+        id: "cmd-gf-filter",
+        group: "Menu Categories",
+        label: "Show Gluten-Free Pure-Veg Menu",
+        subtitle: "Curated curries, tandoor skewers, rice & chaat without wheat",
+        hint: "Gluten-Free",
+        keywords: "gluten free gf rice paneer tandoor soup chaat dietary",
+        onSelect: () => {
+          setActiveCategory("All");
+          setGlutenFreeOnly(true);
+          setJainOnly(false);
+          setSpecialsOnly(false);
           setMenuSearch("");
           setHighlightedDishId(null);
           document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
@@ -231,6 +315,8 @@ export default function App() {
         onSelect: () => {
           setActiveCategory(category);
           setJainOnly(false);
+          setGlutenFreeOnly(false);
+          setSpecialsOnly(false);
           setMenuSearch("");
           setHighlightedDishId(null);
           document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
@@ -249,17 +335,20 @@ export default function App() {
           "pure veg",
           dish.category,
           dish.jainFriendly ? "jain friendly" : "jain on request",
-          dish.spotlight ? "house signature spotlight" : "",
+          dish.glutenFree ? "gluten free" : "",
+          dish.badge ?? "",
         ].join(" "),
         onSelect: () => {
           setActiveCategory(dish.category);
           setJainOnly(false);
+          setGlutenFreeOnly(false);
+          setSpecialsOnly(false);
           setMenuSearch("");
           setHighlightedDishId(dish.id);
         },
       })),
     ],
-    [dark]
+    [dark, cartCount]
   );
 
   return (
@@ -271,6 +360,14 @@ export default function App() {
           open={paletteOpen}
           onOpenChange={setPaletteOpen}
           actions={paletteActions}
+        />
+
+        <OrderCartDrawer
+          open={cartOpen}
+          onOpenChange={setCartOpen}
+          items={cartItems}
+          onUpdateQuantity={handleUpdateQuantity}
+          onClearCart={() => setCartItems([])}
         />
 
         <ConciergeDrawer
@@ -285,9 +382,20 @@ export default function App() {
               setDrawerOpen(false);
               setPaletteOpen(true);
             }}
-            className="mb-4 inline-flex h-10 w-full items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground hover:bg-accent"
+            className="mb-3 inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground hover:bg-accent"
           >
             Quick Find (Menu, Contacts &amp; Socials)
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDrawerOpen(false);
+              setCartOpen(true);
+            }}
+            className="mb-4 inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius)] bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+          >
+            Open Order Bag ({cartCount})
           </button>
 
           <nav aria-label="Drawer navigation" className="space-y-1 border-b border-border pb-4">
@@ -314,13 +422,13 @@ export default function App() {
               href={JHAROKHA_LINKS.whatsappBase}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center justify-center rounded-[var(--radius)] bg-primary px-4 text-sm font-medium text-primary-foreground"
+              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius)] bg-primary px-4 text-sm font-medium text-primary-foreground"
             >
               WhatsApp {JHAROKHA_LINKS.whatsappLabel}
             </a>
             <a
               href={JHAROKHA_LINKS.phoneHref}
-              className="inline-flex h-10 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
+              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
             >
               Call {JHAROKHA_LINKS.phoneLabel}
             </a>
@@ -328,7 +436,7 @@ export default function App() {
               href={JHAROKHA_LINKS.zomatoHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
+              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
             >
               Order on Zomato
             </a>
@@ -336,7 +444,7 @@ export default function App() {
               href={JHAROKHA_LINKS.swiggyHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
+              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
             >
               Order on Swiggy
             </a>
@@ -344,7 +452,7 @@ export default function App() {
               href={JHAROKHA_LINKS.instagramHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
+              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
             >
               Instagram {JHAROKHA_LINKS.instagramLabel}
             </a>
@@ -352,14 +460,18 @@ export default function App() {
               href={JHAROKHA_LINKS.mapsHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
+              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius)] border border-input bg-card px-4 text-sm font-medium text-foreground"
             >
               Google Maps Directions
             </a>
           </div>
         </ConciergeDrawer>
 
-        <Navbar onOpenMenuDrawer={() => setDrawerOpen(true)} />
+        <Navbar
+          onOpenMenuDrawer={() => setDrawerOpen(true)}
+          cartCount={cartCount}
+          onOpenCart={() => setCartOpen(true)}
+        />
 
         <main className="overflow-x-clip">
           <HeroSection
@@ -367,6 +479,8 @@ export default function App() {
             onToggleTheme={() => setDark((d) => !d)}
             onOpenPalette={() => setPaletteOpen(true)}
             onOpenConcierge={() => setDrawerOpen(true)}
+            onOpenCart={() => setCartOpen(true)}
+            cartCount={cartCount}
           />
           <SpacesBentoSection onSelectExperience={handleSelectSpaceOrTier} />
           <MenuShowcaseSection
@@ -377,12 +491,20 @@ export default function App() {
             }}
             jainOnly={jainOnly}
             onJainOnlyChange={setJainOnly}
+            glutenFreeOnly={glutenFreeOnly}
+            onGlutenFreeOnlyChange={setGlutenFreeOnly}
+            specialsOnly={specialsOnly}
+            onSpecialsOnlyChange={setSpecialsOnly}
             search={menuSearch}
             onSearchChange={(val) => {
               setMenuSearch(val);
               setHighlightedDishId(null);
             }}
             highlightedDishId={highlightedDishId}
+            cartItems={cartItems}
+            onAddDish={handleAddDish}
+            onUpdateQuantity={handleUpdateQuantity}
+            onOpenCart={() => setCartOpen(true)}
           />
           <BanquetAndReviewsSection onSelectTier={handleSelectSpaceOrTier} />
           <ReservationSection
@@ -394,6 +516,10 @@ export default function App() {
         </main>
 
         <FooterSection />
+
+        {!cartOpen && (
+          <StickyCartBar items={cartItems} onOpenCart={() => setCartOpen(true)} />
+        )}
       </div>
     </MotionConfig>
   );

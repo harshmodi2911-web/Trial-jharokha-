@@ -5,18 +5,24 @@ import {
   JHAROKHA_LINKS,
   PHOTO_SLOTS,
   buildWhatsAppInquiryUrl,
+  buildWhatsAppOrderUrl,
+  calculateCartSummary,
   filterDishes,
   filterQuickFindItems,
+  normalizeIndianPhone,
   validateReservation,
 } from "./jharokha-data";
 
-test("filterDishes filters by category, Jain option, and search query", () => {
+test("filterDishes filters by category, Jain, Gluten-Free, Specials, and search query", () => {
   const sizzlers = filterDishes(DISHES, {
     category: "Sizzlers & Continental",
     jainOnly: false,
     search: "",
   });
   assert.equal(sizzlers.length, 5);
+  // Serial Position Effect check: first and last items carry Chef's Special / Bestseller badges
+  assert.ok(sizzlers[0]?.badge);
+  assert.ok(sizzlers[sizzlers.length - 1]?.badge);
 
   const jainSizzlers = filterDishes(DISHES, {
     category: "Sizzlers & Continental",
@@ -25,6 +31,24 @@ test("filterDishes filters by category, Jain option, and search query", () => {
   });
   assert.equal(jainSizzlers.some((d) => d.id === "cheesy-garlic-bread"), false);
   assert.equal(jainSizzlers.some((d) => d.id === "sizzling-veg-manchurian"), true);
+
+  const gf = filterDishes(DISHES, {
+    category: "All",
+    jainOnly: false,
+    glutenFreeOnly: true,
+    search: "",
+  });
+  assert.ok(gf.every((d) => d.glutenFree));
+  assert.ok(gf.length >= 9);
+
+  const specials = filterDishes(DISHES, {
+    category: "All",
+    jainOnly: false,
+    specialsOnly: true,
+    search: "",
+  });
+  assert.ok(specials.every((d) => Boolean(d.badge)));
+  assert.ok(specials.length >= 8);
 
   const sabnam = filterDishes(DISHES, {
     category: "All",
@@ -35,7 +59,15 @@ test("filterDishes filters by category, Jain option, and search query", () => {
   assert.equal(sabnam[0]?.price, 280);
 });
 
-test("validateReservation enforces name and 10-digit phone number", () => {
+test("normalizeIndianPhone and validateReservation accept flexible formats (Postel's Law)", () => {
+  const withPrefix = normalizeIndianPhone("+91 98765-43210");
+  assert.equal(withPrefix.valid, true);
+  assert.equal(withPrefix.normalized, "+91 98765 43210");
+
+  const withZero = normalizeIndianPhone("09876543210");
+  assert.equal(withZero.valid, true);
+  assert.equal(withZero.normalized, "+91 98765 43210");
+
   const invalid = validateReservation({ name: "  ", phone: "12345" });
   assert.equal(invalid.valid, false);
   assert.ok(invalid.errors.name.length > 0);
@@ -47,23 +79,57 @@ test("validateReservation enforces name and 10-digit phone number", () => {
   assert.equal(valid.errors.phone, "");
 });
 
-test("buildWhatsAppInquiryUrl encodes reservation fields cleanly", () => {
-  const url = buildWhatsAppInquiryUrl({
+test("calculateCartSummary computes subtotal, 5% GST, and ₹500 complimentary dessert threshold", () => {
+  const sabnam = DISHES.find((d) => d.id === "sabnam-ki-moti")!;
+  const biryani = DISHES.find((d) => d.id === "subz-dum-biryani")!;
+
+  const partial = calculateCartSummary([{ dish: sabnam, quantity: 1 }]);
+  assert.equal(partial.subtotal, 280);
+  assert.equal(partial.gstAmount, 14);
+  assert.equal(partial.total, 294);
+  assert.equal(partial.dessertUnlocked, false);
+  assert.equal(partial.amountToDessert, 220);
+
+  const unlocked = calculateCartSummary([
+    { dish: sabnam, quantity: 1 },
+    { dish: biryani, quantity: 1 },
+  ]);
+  assert.equal(unlocked.subtotal, 500);
+  assert.equal(unlocked.gstAmount, 25);
+  assert.equal(unlocked.total, 525);
+  assert.equal(unlocked.dessertUnlocked, true);
+  assert.equal(unlocked.amountToDessert, 0);
+  assert.equal(unlocked.dessertProgressPct, 100);
+});
+
+test("buildWhatsAppInquiryUrl and buildWhatsAppOrderUrl target unified +91 94251 45777 cleanly", () => {
+  const resUrl = buildWhatsAppInquiryUrl({
     name: "Priya Shah",
-    phone: "9876543210",
+    phone: "09876543210",
     date: "2026-12-20",
     time: "7:30 PM",
     guests: "200–250 Banquet",
     experience: "AC Banquet Hall (200–250 Guests)",
     notes: "Pure Jain buffet menu",
   });
+  assert.ok(resUrl.startsWith(JHAROKHA_LINKS.whatsappBase));
+  assert.ok(resUrl.includes(encodeURIComponent("+91 98765 43210")));
 
-  assert.ok(url.startsWith(JHAROKHA_LINKS.whatsappBase));
-  assert.ok(url.includes(encodeURIComponent("Priya Shah")));
-  assert.ok(url.includes(encodeURIComponent("Pure Jain buffet menu")));
+  const sabnam = DISHES.find((d) => d.id === "sabnam-ki-moti")!;
+  const orderUrl = buildWhatsAppOrderUrl([{ dish: sabnam, quantity: 2 }], {
+    name: "Rohan",
+    phone: "9876543210",
+    mode: "Takeaway Pickup",
+    notes: "Jain prep",
+  });
+  assert.ok(orderUrl.startsWith(JHAROKHA_LINKS.whatsappBase));
+  assert.ok(orderUrl.includes(encodeURIComponent("Complimentary")));
 });
 
-test("JHAROKHA_LINKS retains updated Instagram URL and PHOTO_SLOTS uses attached assets", () => {
+test("JHAROKHA_LINKS retains updated Instagram URL, unified phone/WhatsApp number, and attached assets", () => {
+  assert.equal(JHAROKHA_LINKS.phoneLabel, "+91 94251 45777");
+  assert.equal(JHAROKHA_LINKS.whatsappLabel, "+91 94251 45777");
+  assert.equal(JHAROKHA_LINKS.whatsappBase, "https://wa.me/919425145777");
   assert.equal(
     JHAROKHA_LINKS.instagramHref,
     "https://www.instagram.com/jharokhafinedine?avpt=amFpNTRseDB0emtq"

@@ -1,8 +1,8 @@
 export const JHAROKHA_LINKS = {
   phoneLabel: "+91 94251 45777",
   phoneHref: "tel:+919425145777",
-  whatsappLabel: "+91 81091 92069",
-  whatsappBase: "https://wa.me/918109192069",
+  whatsappLabel: "+91 94251 45777",
+  whatsappBase: "https://wa.me/919425145777",
   instagramLabel: "@jharokhafinedine",
   instagramHref: "https://www.instagram.com/jharokhafinedine?avpt=amFpNTRseDB0emtq",
   mapsHref: "https://share.google/ppmeuKp62EfYwCSjt",
@@ -20,6 +20,9 @@ export const JHAROKHA_INFO = {
   hours: "3:00 PM – 11:00 PM",
   priceRange: "₹90 – ₹280",
   banquetCapacity: "200 – 250 Guests",
+  complimentaryDessertThreshold: 500,
+  complimentaryDessertName: "Warm Gulab Jamun (2 pcs)",
+  gstRate: 0.05,
 } as const;
 
 export const PHOTO_SLOTS = {
@@ -54,11 +57,17 @@ export type Dish = {
   category: MenuCategory;
   description: string;
   jainFriendly: boolean;
+  glutenFree: boolean;
+  spiceLevel: "Mild" | "Medium" | "Signature";
+  rating: string;
+  badge?: "Chef's Special" | "Bestseller";
   spotlight?: boolean;
   imageKey?: keyof typeof PHOTO_SLOTS;
 };
 
+/* Serial Position Effect: highest-margin signatures & bestsellers placed at start & end of each category */
 export const DISHES: Dish[] = [
+  // 1. Tandoor & Starters (Signature first & last)
   {
     id: "sabnam-ki-moti",
     name: "Sabnam Ki Moti",
@@ -67,17 +76,12 @@ export const DISHES: Dish[] = [
     description:
       "Chef's royal stuffed medallions steeped in a velvety cashew-saffron spice gravy and warm aromatics.",
     jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Signature",
+    rating: "4.9",
+    badge: "Chef's Special",
     spotlight: true,
     imageKey: "cashew-curry",
-  },
-  {
-    id: "paneer-tikka-angara",
-    name: "Paneer Tikka Angara",
-    price: 240,
-    category: "Tandoor & Starters",
-    description:
-      "Char-grilled cottage cheese cubes marinated in smoked Kashmiri chili, yogurt, and charred bell peppers.",
-    jainFriendly: true,
   },
   {
     id: "hara-bhara-kebab",
@@ -87,6 +91,21 @@ export const DISHES: Dish[] = [
     description:
       "Crisp pan-seared spinach, green pea, and roasted lentil medallions served with fresh mint chutney.",
     jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Mild",
+    rating: "4.7",
+  },
+  {
+    id: "paneer-tikka-angara",
+    name: "Paneer Tikka Angara",
+    price: 240,
+    category: "Tandoor & Starters",
+    description:
+      "Char-grilled cottage cheese cubes marinated in smoked Kashmiri chili, yogurt, and charred bell peppers.",
+    jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Medium",
+    rating: "4.8",
   },
   {
     id: "malai-paneer-tikka",
@@ -96,7 +115,13 @@ export const DISHES: Dish[] = [
     description:
       "Creamy cashew, green cardamom, and dairy cream glazed paneer skewers roasted over charcoal.",
     jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Mild",
+    rating: "4.9",
+    badge: "Bestseller",
   },
+
+  // 2. Sizzlers & Continental (Signature first & last)
   {
     id: "sizzling-veg-manchurian",
     name: "Sizzling Veg Manchurian",
@@ -105,17 +130,12 @@ export const DISHES: Dish[] = [
     description:
       "Crisp garden-vegetable dumplings tossed in savory dark soy glaze on a smoking cast-iron sizzler platter.",
     jainFriendly: true,
+    glutenFree: false,
+    spiceLevel: "Signature",
+    rating: "4.9",
+    badge: "Bestseller",
     spotlight: true,
     imageKey: "manchurian",
-  },
-  {
-    id: "classic-veg-sizzler",
-    name: "Classic Veg Sizzler",
-    price: 270,
-    category: "Sizzlers & Continental",
-    description:
-      "Herb-grilled paneer steak, crisp vegetable cutlets, buttered greens, and house cracked-pepper sauce.",
-    jainFriendly: true,
   },
   {
     id: "baked-pasta-alfredo",
@@ -125,6 +145,9 @@ export const DISHES: Dish[] = [
     description:
       "Penne folded into silky cream sauce with sweet corn, olives, and oven-gratinated mozzarella.",
     jainFriendly: true,
+    glutenFree: false,
+    spiceLevel: "Mild",
+    rating: "4.7",
   },
   {
     id: "cheesy-garlic-bread",
@@ -134,8 +157,24 @@ export const DISHES: Dish[] = [
     description:
       "Toasted artisanal baguette brushed with herb butter and bubbling mozzarella; Jain herb cheese bread on request.",
     jainFriendly: false,
+    glutenFree: false,
+    spiceLevel: "Mild",
+    rating: "4.8",
+    badge: "Bestseller",
     spotlight: true,
     imageKey: "garlic-bread",
+  },
+  {
+    id: "classic-veg-sizzler",
+    name: "Classic Veg Sizzler",
+    price: 270,
+    category: "Sizzlers & Continental",
+    description:
+      "Herb-grilled paneer steak, crisp vegetable cutlets, buttered greens, and house cracked-pepper sauce.",
+    jainFriendly: true,
+    glutenFree: false,
+    spiceLevel: "Medium",
+    rating: "4.8",
   },
   {
     id: "sizzling-chilli-paneer",
@@ -145,7 +184,13 @@ export const DISHES: Dish[] = [
     description:
       "Wok-tossed cottage cheese and crisp bell peppers served sizzling in a tangy chili-soy reduction.",
     jainFriendly: true,
+    glutenFree: false,
+    spiceLevel: "Signature",
+    rating: "4.9",
+    badge: "Chef's Special",
   },
+
+  // 3. Royal Rice & Biryani (Signature first & last)
   {
     id: "subz-dum-biryani",
     name: "Subz Dum Biryani",
@@ -154,6 +199,10 @@ export const DISHES: Dish[] = [
     description:
       "Aged saffron basmati layered with seasonal vegetables, fresh mint, and toasted cashews, served with chilled raita.",
     jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Signature",
+    rating: "4.9",
+    badge: "Bestseller",
     spotlight: true,
     imageKey: "biryani",
   },
@@ -165,15 +214,9 @@ export const DISHES: Dish[] = [
     description:
       "Fragrant basmati rice studded with roasted cashews, almonds, raisins, and saffron strands.",
     jainFriendly: true,
-  },
-  {
-    id: "hyderabadi-paneer-biryani",
-    name: "Hyderabadi Paneer Biryani",
-    price: 230,
-    category: "Royal Rice & Biryani",
-    description:
-      "Slow-steamed basmati rice and tandoori paneer infused with whole garam masala and fresh herbs.",
-    jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Mild",
+    rating: "4.7",
   },
   {
     id: "butter-jeera-khichdi",
@@ -183,15 +226,37 @@ export const DISHES: Dish[] = [
     description:
       "Slow-simmered lentils and basmati rice tempered with roasted cumin and clarified butter.",
     jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Mild",
+    rating: "4.8",
   },
   {
-    id: "manchow-soup",
-    name: "Manchow Soup",
-    price: 120,
+    id: "hyderabadi-paneer-biryani",
+    name: "Hyderabadi Paneer Biryani",
+    price: 230,
+    category: "Royal Rice & Biryani",
+    description:
+      "Slow-steamed basmati rice and tandoori paneer infused with whole garam masala and fresh herbs.",
+    jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Medium",
+    rating: "4.9",
+    badge: "Chef's Special",
+  },
+
+  // 4. Soups (Signature first & last)
+  {
+    id: "lemon-coriander-soup",
+    name: "Lemon Coriander Soup",
+    price: 130,
     category: "Soups",
     description:
-      "Savory vegetable broth simmered with fresh coriander, crushed black pepper, and crisp noodles.",
+      "Light, restorative clear vegetable broth brightened with fresh coriander stems and lime.",
     jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Mild",
+    rating: "4.8",
+    badge: "Chef's Special",
   },
   {
     id: "sweet-corn-soup",
@@ -201,15 +266,37 @@ export const DISHES: Dish[] = [
     description:
       "Velvety golden sweet corn broth crafted with tender seasonal vegetables and white pepper.",
     jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Mild",
+    rating: "4.7",
   },
   {
-    id: "lemon-coriander-soup",
-    name: "Lemon Coriander Soup",
-    price: 130,
+    id: "manchow-soup",
+    name: "Manchow Soup",
+    price: 120,
     category: "Soups",
     description:
-      "Light, restorative clear vegetable broth brightened with fresh coriander stems and lime.",
+      "Savory vegetable broth simmered with fresh coriander, crushed black pepper, and crisp noodles.",
     jainFriendly: true,
+    glutenFree: false,
+    spiceLevel: "Medium",
+    rating: "4.8",
+    badge: "Bestseller",
+  },
+
+  // 5. Chaat & Desserts (Signature first & last)
+  {
+    id: "crispy-kabuli-channa-chaat",
+    name: "Crispy Kabuli Channa Chaat",
+    price: 160,
+    category: "Chaat & Desserts",
+    description:
+      "Crunchy chickpeas tossed with roasted cumin, fresh lime, tamarind drizzle, and crisp sev.",
+    jainFriendly: true,
+    glutenFree: true,
+    spiceLevel: "Medium",
+    rating: "4.8",
+    badge: "Chef's Special",
   },
   {
     id: "raj-kachori",
@@ -219,24 +306,9 @@ export const DISHES: Dish[] = [
     description:
       "Crisp golden shell filled with spiced lentils, chilled yogurt, tamarind glaze, and fine sev.",
     jainFriendly: true,
-  },
-  {
-    id: "crispy-kabuli-channa-chaat",
-    name: "Crispy Kabuli Channa Chaat",
-    price: 160,
-    category: "Chaat & Desserts",
-    description:
-      "Crunchy chickpeas tossed with roasted cumin, fresh lime, tamarind drizzle, and crisp sev.",
-    jainFriendly: true,
-  },
-  {
-    id: "sizzling-brownie",
-    name: "Sizzling Brownie",
-    price: 160,
-    category: "Chaat & Desserts",
-    description:
-      "Warm chocolate brownie served on a sizzling skillet with vanilla ice cream and fudge sauce.",
-    jainFriendly: false,
+    glutenFree: false,
+    spiceLevel: "Medium",
+    rating: "4.7",
   },
   {
     id: "gulab-jamun",
@@ -246,6 +318,22 @@ export const DISHES: Dish[] = [
     description:
       "Melt-in-the-mouth golden khoya dumplings steeped in warm cardamom and rose sugar syrup.",
     jainFriendly: true,
+    glutenFree: false,
+    spiceLevel: "Mild",
+    rating: "4.9",
+  },
+  {
+    id: "sizzling-brownie",
+    name: "Sizzling Brownie",
+    price: 160,
+    category: "Chaat & Desserts",
+    description:
+      "Warm chocolate brownie served on a sizzling skillet with vanilla ice cream and fudge sauce.",
+    jainFriendly: false,
+    glutenFree: false,
+    spiceLevel: "Mild",
+    rating: "4.9",
+    badge: "Bestseller",
   },
 ];
 
@@ -347,23 +435,51 @@ export const DINING_TIERS: DiningTier[] = [
   },
 ];
 
-export function filterDishes(
-  dishes: Dish[],
-  options: { category: "All" | MenuCategory; jainOnly: boolean; search: string }
-): Dish[] {
+export type DishFilterOptions = {
+  category: "All" | MenuCategory;
+  jainOnly: boolean;
+  glutenFreeOnly?: boolean;
+  specialsOnly?: boolean;
+  search: string;
+};
+
+export function filterDishes(dishes: Dish[], options: DishFilterOptions): Dish[] {
   const query = options.search.trim().toLowerCase();
   return dishes.filter((dish) => {
     if (options.category !== "All" && dish.category !== options.category) return false;
     if (options.jainOnly && !dish.jainFriendly) return false;
+    if (options.glutenFreeOnly && !dish.glutenFree) return false;
+    if (options.specialsOnly && !dish.badge) return false;
     if (query) {
       return (
         dish.name.toLowerCase().includes(query) ||
         dish.description.toLowerCase().includes(query) ||
-        dish.category.toLowerCase().includes(query)
+        dish.category.toLowerCase().includes(query) ||
+        (dish.badge?.toLowerCase().includes(query) ?? false)
       );
     }
     return true;
   });
+}
+
+/* Postel's Law: accept +91, leading 0, spaces, hyphens, parentheses gracefully */
+export function normalizeIndianPhone(raw: string): {
+  valid: boolean;
+  normalized: string;
+  digits: string;
+} {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+  const valid = digits.length >= 10;
+  const formatted =
+    digits.length === 10
+      ? `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`
+      : raw.trim();
+  return { valid, normalized: formatted, digits };
 }
 
 export type ReservationInput = {
@@ -386,10 +502,12 @@ export function validateReservation(input: Pick<ReservationInput, "name" | "phon
   errors: ReservationErrors;
 } {
   const cleanName = input.name.trim();
-  const digits = input.phone.replace(/\D/g, "");
+  const phoneCheck = normalizeIndianPhone(input.phone);
   const errors: ReservationErrors = {
-    name: cleanName ? "" : "Enter your full name for the reservation.",
-    phone: digits.length >= 10 ? "" : "Enter a valid 10-digit phone number.",
+    name: cleanName ? "" : "Please enter a name so our host desk can greet you.",
+    phone: phoneCheck.valid
+      ? ""
+      : "Enter any 10-digit mobile number (spaces or +91 accepted).",
   };
   return {
     valid: !errors.name && !errors.phone,
@@ -398,10 +516,11 @@ export function validateReservation(input: Pick<ReservationInput, "name" | "phon
 }
 
 export function buildWhatsAppInquiryText(input: ReservationInput): string {
+  const cleanPhone = normalizeIndianPhone(input.phone).normalized;
   return [
     "Jharokha Fine Dine — Reservation / Banquet Inquiry",
     `Name: ${input.name.trim()}`,
-    `Phone: ${input.phone.trim()}`,
+    `Phone: ${cleanPhone}`,
     `Date: ${input.date ?? "Flexible"}`,
     `Time: ${input.time}`,
     `Guests: ${input.guests}`,
@@ -413,6 +532,87 @@ export function buildWhatsAppInquiryText(input: ReservationInput): string {
 export function buildWhatsAppInquiryUrl(input: ReservationInput): string {
   const message = buildWhatsAppInquiryText(input);
   return `${JHAROKHA_LINKS.whatsappBase}?text=${encodeURIComponent(message)}`;
+}
+
+/* Order Cart Logic (Tesler's Law + Goal-Gradient Effect) */
+export type CartItem = {
+  dish: Dish;
+  quantity: number;
+};
+
+export type CartSummary = {
+  itemCount: number;
+  subtotal: number;
+  gstAmount: number;
+  total: number;
+  dessertUnlocked: boolean;
+  amountToDessert: number;
+  dessertProgressPct: number;
+};
+
+export function calculateCartSummary(items: CartItem[]): CartSummary {
+  const itemCount = items.reduce((acc, item) => acc + item.quantity, 0);
+  const subtotal = items.reduce((acc, item) => acc + item.dish.price * item.quantity, 0);
+  const gstAmount = Math.round(subtotal * JHAROKHA_INFO.gstRate);
+  const total = subtotal + gstAmount;
+  const threshold = JHAROKHA_INFO.complimentaryDessertThreshold;
+  const dessertUnlocked = subtotal >= threshold;
+  const amountToDessert = Math.max(0, threshold - subtotal);
+  const dessertProgressPct = Math.min(100, Math.round((subtotal / threshold) * 100));
+
+  return {
+    itemCount,
+    subtotal,
+    gstAmount,
+    total,
+    dessertUnlocked,
+    amountToDessert,
+    dessertProgressPct,
+  };
+}
+
+export type OrderCustomerInput = {
+  name: string;
+  phone: string;
+  mode: "Dine-In Pre-Order" | "Takeaway Pickup" | "Burhanpur Local Delivery";
+  notes: string;
+};
+
+export function buildWhatsAppOrderText(
+  items: CartItem[],
+  customer: OrderCustomerInput
+): string {
+  const summary = calculateCartSummary(items);
+  const cleanPhone = normalizeIndianPhone(customer.phone).normalized;
+  const lines = items.map(
+    (item) =>
+      `• ${item.quantity}x ${item.dish.name} — ₹${item.dish.price * item.quantity}`
+  );
+  if (summary.dessertUnlocked) {
+    lines.push(`• 1x ${JHAROKHA_INFO.complimentaryDessertName} — Complimentary`);
+  }
+
+  return [
+    "Jharokha Fine Dine — Direct Pure-Veg Order",
+    `Guest: ${customer.name.trim()} (${cleanPhone})`,
+    `Order Type: ${customer.mode}`,
+    "",
+    ...lines,
+    "",
+    `Subtotal: ₹${summary.subtotal}`,
+    `GST (5%): ₹${summary.gstAmount}`,
+    `Total Payable: ₹${summary.total}`,
+    `Notes / Jain Request: ${customer.notes.trim() || "Standard 100% Pure-Veg"}`,
+  ].join("\n");
+}
+
+export function buildWhatsAppOrderUrl(
+  items: CartItem[],
+  customer: OrderCustomerInput
+): string {
+  return `${JHAROKHA_LINKS.whatsappBase}?text=${encodeURIComponent(
+    buildWhatsAppOrderText(items, customer)
+  )}`;
 }
 
 export type QuickFindSearchable = {

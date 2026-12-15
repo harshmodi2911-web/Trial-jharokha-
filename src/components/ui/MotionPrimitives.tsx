@@ -3,6 +3,105 @@ import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, UtensilsCrossed } from "lucide-react";
 import { cn } from "../../lib/utils";
 
+const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export function GrandReveal({
+  children,
+  delay = 0,
+  y = 22,
+  className,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  y?: number;
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+
+  if (reduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.16 }}
+      transition={{ duration: 0.65, delay, ease: LUXURY_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function HairlineRule({
+  className,
+  delay = 0,
+}: {
+  className?: string;
+  delay?: number;
+}) {
+  const reduced = useReducedMotion();
+
+  if (reduced) {
+    return <div aria-hidden="true" className={cn("h-px w-full bg-primary/40", className)} />;
+  }
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={{ scaleX: 0, opacity: 0 }}
+      whileInView={{ scaleX: 1, opacity: 1 }}
+      viewport={{ once: true, amount: 0.5 }}
+      transition={{ duration: 0.8, delay, ease: LUXURY_EASE }}
+      className={cn("h-px w-full origin-left bg-gradient-to-r from-primary/70 via-primary/25 to-transparent", className)}
+    />
+  );
+}
+
+export function MarqueeTicker({
+  items,
+  className,
+}: {
+  items: string[];
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "relative w-full overflow-hidden border-y border-white/12 bg-[#070605] py-3 text-[#D9C7A3]",
+        className
+      )}
+    >
+      <div className="flex w-max items-center">
+        {[0, 1].map((loopIndex) => (
+          <div
+            key={loopIndex}
+            className={cn(
+              "flex shrink-0 items-center gap-8 pr-8",
+              !reduced && "animate-jharokha-marquee"
+            )}
+          >
+            {items.map((text, idx) => (
+              <span
+                key={`${loopIndex}-${idx}`}
+                className="flex items-center gap-8 font-mono text-[11px] uppercase tracking-[0.26em] whitespace-nowrap"
+              >
+                <span>{text}</span>
+                <span className="size-1 rotate-45 bg-[#CFA962]/70" />
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export type ResilientImageProps = {
   src: string;
   alt: string;
@@ -34,7 +133,7 @@ export function ResilientImage({ src, alt, className, priority = false }: Resili
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
-      loading={priority ? "eager" : "lazy"}
+      loading="eager"
       decoding={priority ? "sync" : "async"}
       onError={() => setFailed(true)}
       className={cn("h-full w-full object-cover", className)}
@@ -190,7 +289,7 @@ export function PerspectiveCarousel({
           dragStart.current = null;
           setDragOffset(0);
         }}
-        className="relative flex min-h-[250px] items-center justify-center overflow-hidden py-4 touch-pan-y"
+        className="relative flex min-h-[268px] items-center justify-center overflow-hidden py-4 touch-pan-y"
       >
         {items.map((node, i) => {
           let offset = i - activeIndex;
@@ -205,9 +304,9 @@ export function PerspectiveCarousel({
               aria-hidden={offset !== 0}
               initial={false}
               animate={{
-                x: offset * 280 + (offset === 0 ? dragOffset * 0.35 : 0),
+                x: offset * 290 + (offset === 0 ? dragOffset * 0.35 : 0),
                 scale: offset === 0 ? 1 : abs === 1 ? 0.9 : 0.8,
-                opacity: !isVisible ? 0 : offset === 0 ? 1 : abs === 1 ? 0.72 : 0.35,
+                opacity: !isVisible ? 0 : offset === 0 ? 1 : abs === 1 ? 0.72 : 0.32,
                 zIndex: 10 - abs,
               }}
               transition={
@@ -215,7 +314,7 @@ export function PerspectiveCarousel({
                   ? { duration: 0 }
                   : { type: "spring", stiffness: 280, damping: 28 }
               }
-              className="absolute w-[min(86vw,340px)]"
+              className="absolute w-[min(86vw,356px)]"
               style={{ pointerEvents: offset === 0 ? "auto" : "none" }}
             >
               {node}
@@ -229,7 +328,7 @@ export function PerspectiveCarousel({
           type="button"
           onClick={() => step(-1)}
           aria-label="Previous slide"
-          className="inline-flex h-9 items-center gap-1 rounded-[var(--radius)] border border-input bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring whitespace-nowrap shrink-0"
+          className="inline-flex h-9 items-center gap-1 rounded-[var(--radius)] border border-input bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring whitespace-nowrap shrink-0"
         >
           <ChevronLeft className="size-3.5" aria-hidden="true" />
           <span>Prev</span>
@@ -241,7 +340,7 @@ export function PerspectiveCarousel({
           type="button"
           onClick={() => step(1)}
           aria-label="Next slide"
-          className="inline-flex h-9 items-center gap-1 rounded-[var(--radius)] border border-input bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring whitespace-nowrap shrink-0"
+          className="inline-flex h-9 items-center gap-1 rounded-[var(--radius)] border border-input bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring whitespace-nowrap shrink-0"
         >
           <span>Next</span>
           <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -363,8 +462,8 @@ export function ShakeField({
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
         className={cn(
-          "h-10 w-full rounded-[var(--radius)] border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          invalid ? "border-crimson" : "border-input"
+          "h-10 w-full rounded-[var(--radius)] border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          invalid ? "border-crimson" : "border-input focus:border-primary/70"
         )}
         {...rest}
       />
@@ -396,7 +495,7 @@ export function ActionConfirmButton({
       disabled={loading}
       aria-busy={loading}
       className={cn(
-        "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius)] bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring whitespace-nowrap shrink-0",
+        "inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius)] bg-primary px-6 text-sm font-semibold text-primary-foreground transition-all hover:opacity-92 disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring whitespace-nowrap shrink-0",
         className
       )}
     >

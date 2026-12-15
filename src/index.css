@@ -94,8 +94,38 @@ h1, h2, h3, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes jharokha-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes jharokha-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.animate-jharokha-marquee {
+  animation: jharokha-marquee 38s linear infinite;
+}
+
+.animate-jharokha-float {
+  animation: jharokha-float 5.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .animate-jharokha-marquee,
+  .animate-jharokha-float {
+    animation: none !important;
   }
 }
